@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mystery World – عالم الألغاز</title>
+  <meta name="theme-color" content="#1b1148">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- خلفية متحركة -->
+  <div class="bg" id="bg" aria-hidden="true"></div>
+
+  <div class="app">
+
+    <!-- الشريط العلوي -->
+    <header class="topbar">
+      <button class="brand" id="brandBtn" type="button" aria-label="الصفحة الرئيسية">
+        <span class="brand-ico">🔮</span>
+        <span class="brand-txt">عالم الألغاز</span>
+      </button>
+      <div class="top-stats">
+        <div class="chip" title="مستواك"><span>⭐</span><b id="chipLevel">1</b></div>
+        <div class="chip" title="أعلى نتيجة"><span>🏆</span><b id="chipBest">0</b></div>
+        <button class="icon-btn" id="soundBtn" type="button" aria-label="تشغيل أو إيقاف الصوت">🔊</button>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- ============ شاشة البداية ============ -->
+      <section id="screen-start" class="screen active">
+        <div class="hero">
+          <div class="logo-orb"><span>🔮</span></div>
+          <h1 class="title-en">Mystery World</h1>
+          <h2 class="title-ar">عالم الألغاز</h2>
+          <p class="tagline">اكتشف الإجابة الغامضة من خلال التلميحات... كلما خمّنت أسرع بتلميحات أقل، ربحت نقاطًا أكثر!</p>
+
+          <div class="player-card">
+            <div class="player-row">
+              <span class="player-title" id="playerTitle">مبتدئ</span>
+              <span class="player-level">المستوى <b id="playerLevel">1</b></span>
+            </div>
+            <div class="xp-bar"><i id="xpFill"></i></div>
+            <small id="xpText">0 / 400 نقطة خبرة</small>
+          </div>
+
+          <button class="btn primary huge" id="startBtn" type="button">ابدأ المغامرة 🚀</button>
+
+          <div class="how">
+            <div class="how-item"><span>🧭</span><b>اختر القسم</b><small>أشياء، أماكن، حيوانات...</small></div>
+            <div class="how-item"><span>🎚️</span><b>اختر الصعوبة</b><small>سهل، متوسط أو صعب</small></div>
+            <div class="how-item"><span>🕵️</span><b>خمّن اللغز</b><small>10 ألغاز في كل جولة</small></div>
+          </div>
+          <p class="foot-note" id="totalNote"></p>
+        </div>
+      </section>
+
+      <!-- ============ اختيار القسم ============ -->
+      <section id="screen-category" class="screen">
+        <div class="screen-head">
+          <button class="ghost-btn" type="button" data-go="start">➜ رجوع</button>
+          <h3>اختر نوع التخمين</h3>
+        </div>
+        <div class="cat-grid" id="catGrid"></div>
+      </section>
+
+      <!-- ============ اختيار الصعوبة ============ -->
+      <section id="screen-level" class="screen">
+        <div class="screen-head">
+          <button class="ghost-btn" type="button" data-go="category">➜ رجوع</button>
+          <h3>اختر مستوى الصعوبة</h3>
+        </div>
+        <div class="diff-grid" id="diffGrid"></div>
+        <label class="timer-switch">
+          <input type="checkbox" id="timerToggle">
+          <span class="slider"></span>
+          <span class="timer-text">⏱️ تفعيل المؤقت <small>(يمنحك نقاطًا إضافية عند السرعة)</small></span>
+        </label>
+      </section>
+
+      <!-- ============ شاشة اللعب ============ -->
+      <section id="screen-game" class="screen">
+        <div class="game-head">
+          <button class="ghost-btn" id="quitBtn" type="button">🏠 الرئيسية</button>
+          <div class="progress-wrap">
+            <div class="progress-label"><span id="stageLabel">اللغز 1 من 10</span><span id="catLabel"></span></div>
+            <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat"><small>النقاط</small><b id="scoreVal">0</b></div>
+          <div class="stat"><small>التتابع</small><b id="streakVal">🔥 0</b></div>
+          <div class="stat"><small>المحاولات</small><b id="heartsVal"></b></div>
+          <div class="stat" id="timerStat">
+            <small>الوقت</small><b id="timerVal">60</b>
+            <div class="timer-bar"><i id="timerFill"></i></div>
+          </div>
+        </div>
+
+        <article class="puzzle-card" id="puzzleCard">
+          <div class="card-top">
+            <span class="badge" id="puzzleCat"></span>
+            <span class="badge diff" id="puzzleDiff"></span>
+            <span class="potential">💰 <b id="potentialVal">100</b></span>
+          </div>
+
+          <div class="mystery-orb" id="orb"><span id="orbIcon">❓</span></div>
+          <h2 class="answer-reveal" id="answerReveal"></h2>
+
+          <ul class="hints" id="hintsList"></ul>
+          <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+
+          <form id="guessForm" class="guess-form" autocomplete="off">
+            <input id="guessInput" type="text" placeholder="اكتب تخمينك هنا..." enterkeyhint="send" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="إجابتك">
+            <button type="submit" class="btn primary" id="guessBtn">تخمين ✨</button>
+          </form>
+
+          <div class="actions" id="playActions">
+            <button class="btn soft" id="hintBtn" type="button">💡 تلميح إضافي <small>(−15%)</small></button>
+            <button class="btn ghost" id="skipBtn" type="button">⏭️ تخطي</button>
+          </div>
+
+          <div class="actions" id="nextActions" hidden>
+            <button class="btn primary big" id="nextBtn" type="button">التالي ➜</button>
+          </div>
+        </article>
+      </section>
+
+      <!-- ============ شاشة النتائج ============ -->
+      <section id="screen-result" class="screen">
+        <div class="result-card">
+          <div class="result-emoji" id="resEmoji">🏆</div>
+          <h2 id="resTitle">النتيجة</h2>
+          <p id="resSub"></p>
+          <div class="stars" id="resStars"></div>
+
+          <div class="result-grid">
+            <div><small>النقاط</small><b id="resScore">0</b></div>
+            <div><small>إجابات صحيحة</small><b id="resCorrect">0</b></div>
+            <div><small>أفضل تتابع</small><b id="resStreak">0</b></div>
+            <div><small>أعلى نتيجة</small><b id="resBest">0</b></div>
+          </div>
+
+          <div class="record" id="resRecord" hidden>🎉 رقم قياسي جديد!</div>
+
+          <div class="player-card compact">
+            <div class="player-row">
+              <span class="player-title" id="resPlayerTitle">مبتدئ</span>
+              <span class="player-level">المستوى <b id="resLevel">1</b></span>
+            </div>
+            <div class="xp-bar"><i id="resXpFill"></i></div>
+          </div>
+
+          <ul class="review" id="reviewList"></ul>
+
+          <div class="actions">
+            <button class="btn primary big" id="replayBtn" type="button">🔁 إعادة اللعب</button>
+            <button class="btn soft" id="changeBtn" type="button">🧭 قسم آخر</button>
+            <button class="btn ghost" id="homeBtn" type="button">🏠 الرئيسية</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- نافذة التأكيد -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-box">
+      <h3 id="modalTitle">تأكيد</h3>
+      <p id="modalText"></p>
+      <div class="actions">
+        <button class="btn primary" id="modalOk" type="button">نعم</button>
+        <button class="btn ghost" id="modalCancel" type="button">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <script src="script.js"></script>
+</body>
+</html>
